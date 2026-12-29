@@ -1,81 +1,54 @@
-# 1 Bilhão de Linhas
+# 1 bilhão de linhas: Python puro x DuckDB
 
-## Descrição do Projeto
+Comparação de três formas de calcular a temperatura mínima, média e máxima por estação em um arquivo muito grande. É a minha solução para o [One Billion Row Challenge](https://github.com/gunnarmorling/1brc).
 
-Este projeto é uma solução otimizada para o desafio de processar e analisar um arquivo CSV com um bilhão de linhas. A abordagem utiliza o **DuckDB**, um sistema de gerenciamento de banco de dados analítico in-process, para realizar consultas SQL diretas e eficientes nos dados, permitindo a análise de grandes volumes sem a necessidade de carregar todo o arquivo para a memória. O **Tqdm** é usado para fornecer feedback visual do progresso.
+## Resultado
 
------
+Teste com **100 milhões de linhas** (CSV de 1,5 GiB), em uma máquina Linux com 2 vCPUs e 7 GB de RAM:
 
-## Instalação
+| Abordagem | Tempo | Em relação ao Python puro |
+|---|---:|---:|
+| Python puro (`csv` + dicionários) | 106,6 s | 1x |
+| DuckDB lendo CSV | 7,0 s | cerca de 15x mais rápido |
+| DuckDB lendo Parquet | 0,84 s | cerca de 127x mais rápido |
 
-Para começar, clone este repositório e instale as dependências usando o Poetry.
+Os tempos do DuckDB são a mediana de 3 execuções; o do Python puro é de uma execução. A conversão para Parquet não entra no tempo, mas é feita uma única vez e reduz o arquivo de 1,5 GiB para 395 MiB.
 
-1.  Clone o repositório:
-    ```bash
-    git clone https://github.com/SamuelF15/1_bilhao_de_linhas.git
-    cd 1-bilhao-de-linhas
-    ```
-2.  Defina a versão do Python usando o `pyenv local`:
-    ```bash
-    pyenv local 3.12.1
-    ```
-3.  Instale as dependências com Poetry:
-    ```bash
-    poetry env use 3.12.1
-    poetry install --no-root
-    poetry lock
-    ```
+**O que isso mostra:** o Parquet é colunar, comprimido e já guarda os tipos, então o motor não precisa interpretar texto a cada consulta. É o mesmo motivo para usá-lo nas camadas de um data lake.
 
-Se você ainda não tem o Poetry instalado, siga as instruções no [site oficial](https://python-poetry.org/docs/#installation).
+## Como executar
 
------
-
-## Uso
-
-Para executar o projeto, use o comando `poetry run` seguido do nome do seu script. 
-
-- poetry run src/nome.py
-
-### Geração dos Dados
-
-Primeiro, gere o arquivo `measurements.txt`:
+Requer Python 3.12.1 e [Poetry](https://python-poetry.org/docs/#installation). Rode os comandos na raiz do projeto.
 
 ```bash
-poetry run python creat_csv.py
+git clone https://github.com/SamuelF15/1_bilhao_de_linhas.git
+cd 1_bilhao_de_linhas
+poetry install --no-root
+
+# Gera os dados. O número é a quantidade de linhas (padrão: 1 milhão)
+poetry run python src/creat_csv.py 100_000_000
+
+poetry run python src/python_puro.py
+poetry run python src/duck_csv.py
+
+poetry run python src/converter_parquet.py
+poetry run python src/duck_parquet.py
 ```
 
-### Execução das Análises
+Com 1 bilhão de linhas, reserve cerca de 15 GB de disco para o CSV e mais 4 GB para o Parquet.
 
-Compare a performance executando cada script:
+Testes: `poetry run python -m unittest discover tests`
 
-**1. Processamento com Python Puro**
+## Estrutura
 
-```bash
-poetry run python python_puro.py
-```
-
-**2. Processamento com DuckDB (CSV)**
-
-```bash
-poetry run python duck_csv.py
-```
-
-**3. Processamento com DuckDB (Parquet)**
-*Converta o arquivo CSV para Parquet primeiro:*
-
-```bash
-poetry run python converter_parquet.py
-```
-
-*Em seguida, processe o novo arquivo:*
-
-```bash
-poetry run python duck_parquet.py
-```
-
------
+| Arquivo | Função |
+|---|---|
+| `src/creat_csv.py` | Gera as medições (adaptado do gerador do desafio original) |
+| `src/python_puro.py` | Agregação linha a linha, sem bibliotecas de dados |
+| `src/duck_csv.py` | Agregação em SQL direto no CSV |
+| `src/converter_parquet.py` | Converte o CSV para Parquet |
+| `src/duck_parquet.py` | Agregação em SQL no Parquet |
 
 ## Autor
 
-  * [Samuel Figueiredo](https://github.com/SamuelF15)
-
+[Samuel Figueiredo](https://github.com/SamuelF15)

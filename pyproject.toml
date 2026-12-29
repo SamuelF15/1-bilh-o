@@ -1,7 +1,7 @@
 [project]
 name = "projeto_1_bilhao_csv"
 version = "0.1.0"
-description = ""
+description = "Python puro x DuckDB (CSV e Parquet) no desafio de 1 bilhao de linhas"
 authors = [
     {name = "Samuel Figueiredo",email = "samuel.lobo2004@gmail.com"}
 ]

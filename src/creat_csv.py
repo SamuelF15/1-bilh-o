@@ -1,22 +1,9 @@
-# Código apenas para criação do csv que será processado (meus creditos nesse arquivo em especifico é somento ctrl + c e ctrl + v)
+# Gera o arquivo de medições usado nos testes.
+# Adaptado do gerador em Python do One Billion Row Challenge: https://github.com/gunnarmorling/1brc
 import os
 import sys
 import random
 import time
-
-
-def check_args(file_args):
-    """
-    Sanity checks out input and prints out usage if input is not a positive integer
-    """
-    try:
-        if len(file_args) != 2 or int(file_args[1]) <= 0:
-            raise Exception()
-    except:
-        print("Usage:  create_measurements.sh <positive integer number of records to create>")
-        print("        You can use underscore notation for large number of records.")
-        print("        For example:  1_000_000_000 for one billion")
-        exit()
 
 
 def build_weather_station_name_list():
@@ -28,7 +15,7 @@ def build_weather_station_name_list():
         file_contents = file.read()
     for station in file_contents.splitlines():
         if "#" in station:
-            next
+            continue
         else:
             station_names.append(station.split(';')[0])
     return list(set(station_names))
@@ -94,7 +81,7 @@ def build_test_data(weather_station_names, num_rows_to_create):
     station_names_10k_max = random.choices(weather_station_names, k=10_000)
     batch_size = 1_000 # instead of writing line by line to file, process a batch of stations and put it to disk
     progress_step = max(1, (num_rows_to_create // batch_size) // 100)
-    print('Criando o arquivo... isso vai demorar uns 10 minutos...')
+    print('Criando o arquivo... com 1 bilhão de linhas isso leva vários minutos.')
 
     try:
         with open("./data/measurements.txt", 'w', encoding="utf-8") as file:
@@ -124,7 +111,7 @@ def main():
     """
     main program function
     """
-    num_rows_to_create = 1_000
+    num_rows_to_create = int(sys.argv[1]) if len(sys.argv) > 1 else 1_000_000
     weather_station_names = []
     weather_station_names = build_weather_station_name_list()
     print(estimate_file_size(weather_station_names, num_rows_to_create))
@@ -134,4 +121,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-exit()
